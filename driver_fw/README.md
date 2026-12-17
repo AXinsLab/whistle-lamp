@@ -33,9 +33,9 @@ idf.py qemu
 
 QEMU 只证明纯逻辑，不初始化真实 I2S、LEDC、WiFi、OTA 或 NTC ADC。NTC 的分压/R-T 查表参与 QEMU，ADC1 oneshot 与 eFuse 校准只在主固件编译和真机验收。
 
-## 设备 Web
+## 配网与设备 Web
 
-固定 WiFi 连接后访问 `http://<设备IP>/`。同一内嵌页面提供控灯、浏览器端 WAV 录音、双路 60 秒温度曲线和只读易失日志；不依赖 CDN 或本地 `web_recorder` 文件。
+首次上电无 Wi-Fi 凭据（或连接失败）时，设备会自动开启开放热点 `WhistleLamp-XXXXXX`，连接后访问 `http://192.168.4.1/` 即可填写 2.4G Wi-Fi 并保存到 NVS。连网成功后访问 `http://<设备IP>/`，同一内嵌页面提供控灯、浏览器端 WAV 录音、双路 60 秒温度曲线和只读易失日志；不依赖 CDN 或本地 `web_recorder` 文件。
 
 ## 配置说明
 

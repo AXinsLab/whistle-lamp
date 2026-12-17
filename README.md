@@ -144,7 +144,8 @@ whistle-lamp
 │   │   ├── recorder_ws/                   # /audio WebSocket PCM streaming + lease arbitration
 │   │   ├── ntc_monitor/                   # Dual-channel NTC R-T lookup & 1 Hz monitor
 │   │   ├── web_debug/                     # Volatile RAM log FIFO + live telemetry API
-│   │   ├── net_wifi/                      # Fixed Wi-Fi STA connection
+│   │   ├── net_wifi/                      # Wi-Fi STA connection with SoftAP fallback
+│   │   ├── wifi_prov/                     # SoftAP captive portal (WhistleLamp-XXXXXX -> 192.168.4.1) & NVS creds
 │   │   ├── http_server/                   # Shared HTTP/WS server
 │   │   └── ota_update/                    # HTTP(S) A/B OTA + rollback verification
 │   └── test_app/                          # QEMU Unity unit tests
@@ -176,12 +177,10 @@ whistle-lamp
 
 #### Option A: Flash Prebuilt Merged Firmware (No Compilation)
 
-If you just want to flash the driver board quickly without setting up ESP-IDF, download the prebuilt merged firmware image:
-- **[driver_fw/firmware/whistle_lamp_driver_full.bin](driver_fw/firmware/whistle_lamp_driver_full.bin)** (`1.22 MB`, built cleanly with ESP-IDF v5.5.4)
+If you want to get started immediately without installing ESP-IDF, download the prebuilt merged firmware image:
+- **[driver_fw/firmware/whistle_lamp_driver_full.bin](driver_fw/firmware/whistle_lamp_driver_full.bin)** (built cleanly with ESP-IDF v5.5.4)
 
-This merged `.bin` already includes the **bootloader (`0x0`), 4 MB A/B OTA partition table (`0x8000`), `ota_data_initial` (`0xf000`), application (`0x20000`), and baseline INT8 whistle model**. Do **not** flash a separate partition table.
-
-> **Note**: For privacy, this prebuilt binary uses placeholder Wi-Fi credentials (`YOUR_WIFI_SSID`). **Local whistle recognition and dual-channel dimming work offline immediately after flashing.** If you want to connect the lamp to your Wi-Fi (for the embedded Web UI, browser WAV recorder, live telemetry, or OTA) or deploy your own retrained model, follow **Option B** below.
+This merged `.bin` already includes the **bootloader (`0x0`), 4 MB A/B OTA partition table (`0x8000`), `ota_data_initial` (`0xf000`), application (`0x20000`), SoftAP Wi-Fi provisioning portal, and baseline INT8 whistle model**. Do **not** flash a separate partition table.
 
 1. Connect the ESP32-S3 driver board to your PC and enter download mode (hold `BOOT`, press `EN/RST`, then release `BOOT`; on native USB-Serial-JTAG this may enter automatically).
 2. Flash to offset **`0x0`** with [Espressif `esptool`](https://docs.espressif.com/projects/esptool/en/latest/esp32s3/installation.html) (replace `<PORT>` with your actual serial port, e.g., `COM3` or `/dev/ttyACM0`):
@@ -196,6 +195,14 @@ esptool.py --chip esp32s3 --port <PORT> --baud 460800 --before default_reset --a
    - Flash settings: **`DIO` / `80 MHz` / `4 MB`** (32 Mbit)
 4. Reset / power-cycle the board after flashing completes.
 
+##### First-Time Wi-Fi Setup (SoftAP Captive Portal)
+
+1. On first boot (no Wi-Fi credentials stored in NVS, or if the previously saved Wi-Fi is unreachable after retries), the lamp automatically broadcasts an open Wi-Fi hotspot named **`WhistleLamp-XXXXXX`** (last 3 bytes of the MAC address).
+2. Connect your phone or computer to **`WhistleLamp-XXXXXX`**. A captive portal page will pop up automatically; if not, manually open **`http://192.168.4.1/`** in your browser.
+3. Enter your **2.4 GHz Wi-Fi SSID and password** and click **保存并连接 (Save & Connect)**.
+4. The lamp saves your credentials into NVS and automatically reboots to join your Wi-Fi router. Check the assigned IP address in your router or serial monitor, then open **`http://<device-ip>/`** to use the embedded Web UI (lamp control, browser WAV recorder, dual NTC temperature monitor, live telemetry, and Web OTA).
+5. Even before Wi-Fi is configured, **local whistle recognition and dual-channel dimming work offline immediately**.
+
 ---
 
 #### Option B: Build & Flash from Source (ESP-IDF v5.5.x)
@@ -203,8 +210,8 @@ esptool.py --chip esp32s3 --port <PORT> --baud 460800 --before default_reset --a
 #### Prerequisites
 - Install **ESP-IDF v5.5.x** (locked major/minor version; tested on v5.5.4).
 
-#### 1. Configure Local Wi-Fi Credentials
-Copy the template header and fill in your local 2.4 GHz Wi-Fi credentials (`wifi_credentials.h` is listed in `.gitignore` and will never be committed):
+#### 1. Configure Local Wi-Fi Credentials (Optional)
+The firmware supports **SoftAP captive-portal provisioning** out of the box (credentials saved to NVS). If you prefer hardcoding fixed Wi-Fi credentials for development, copy the template header and fill in your 2.4 GHz Wi-Fi details (`wifi_credentials.h` is listed in `.gitignore` and will never be committed):
 
 ```bash
 cd driver_fw/components/app_config/include

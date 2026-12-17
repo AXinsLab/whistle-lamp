@@ -144,7 +144,8 @@ whistle-lamp
 │   │   ├── recorder_ws/                   # /audio WebSocket 实时推流与会话仲裁
 │   │   ├── ntc_monitor/                   # 双路 NTC 查表插值与 1 Hz 监测
 │   │   ├── web_debug/                     # 易失性 RAM 日志 FIFO 与识别遥测 API
-│   │   ├── net_wifi/                      # 固定 Wi-Fi STA 连接
+│   │   ├── net_wifi/                      # Wi-Fi STA 连接（无凭据或失败自动回退 SoftAP 配网）
+│   │   ├── wifi_prov/                     # SoftAP 热点配网（WhistleLamp-XXXXXX → 192.168.4.1）与 NVS 凭据存储
 │   │   ├── http_server/                   # 共享 HTTP/WebSocket 服务器
 │   │   └── ota_update/                    # HTTP(S) A/B OTA 与自检回滚
 │   └── test_app/                          # QEMU Unity 单元测试
@@ -177,11 +178,9 @@ whistle-lamp
 #### 方式一：直接烧录预编译完整固件（免编译）
 
 如果不想搭建 ESP-IDF 编译环境，可以直接下载仓库中已打包好的合并固件：
-- **[driver_fw/firmware/whistle_lamp_driver_full.bin](driver_fw/firmware/whistle_lamp_driver_full.bin)**（`1.22 MB`，基于 ESP-IDF v5.5.4 干净编译）
+- **[driver_fw/firmware/whistle_lamp_driver_full.bin](driver_fw/firmware/whistle_lamp_driver_full.bin)**（基于 ESP-IDF v5.5.4 干净编译）
 
-该合并固件已完整包含 **bootloader（`0x0`）、4 MB 双 OTA 分区表（`0x8000`）、`ota_data_initial`（`0xf000`）、主程序（`0x20000`）以及内置基线 INT8 口哨模型**，只需写入单个文件，无需单独烧录分区表。
-
-> **说明**：出于隐私保护，预编译固件不含真实 Wi-Fi 凭据（为默认占位符）。**烧录后本地口哨识别与双路调光功能可离线直接使用**；如需连接家庭 Wi-Fi 使用内嵌 Web 控制台、在线 WAV 录音、OTA 升级，或替换为自己重新训练的口哨模型，请按下方**方式二**从源码编译。
+该合并固件已完整包含 **bootloader（`0x0`）、4 MB 双 OTA 分区表（`0x8000`）、`ota_data_initial`（`0xf000`）、主程序（`0x20000`）、SoftAP 网页配网功能以及内置基线 INT8 口哨模型**，只需写入单个文件，无需单独烧录分区表。
 
 1. 将 ESP32-S3 驱动板连接至电脑并进入下载模式（通常按住 `BOOT` 键后短按 `EN/RST` 复位键再松开 `BOOT`；部分板卡通过原生 USB-Serial-JTAG 可自动进入）。
 2. 使用 [Espressif 官方 `esptool`](https://docs.espressif.com/projects/esptool/en/latest/esp32s3/installation.html) 烧录至地址 **`0x0`**（将 `<COMx>` 替换为实际串口号，例如 Windows 下的 `COM3` 或 Linux 下的 `/dev/ttyACM0`）：
@@ -196,6 +195,14 @@ esptool.py --chip esp32s3 --port <COMx> --baud 460800 --before default_reset --a
    - Flash 参数设置为：**`DIO` / `80 MHz` / `4 MB`**（32 Mbit）
 4. 烧录完成后点击复位或重新上电即可运行。
 
+##### 首次上电配网教程（SoftAP 热点配网）
+
+1. 首次上电时（NVS 中尚未保存 Wi-Fi 凭据，或原路由器不可达导致连网失败后），台灯会自动开启一个开放 Wi-Fi 热点：**`WhistleLamp-XXXXXX`**（后缀为设备 MAC 后 3 字节）。
+2. 用手机或电脑连接 **`WhistleLamp-XXXXXX`**，系统通常会自动弹出配网页面；若未自动弹出，请手动在浏览器访问 **`http://192.168.4.1/`**。
+3. 在页面中填写你家 **2.4 GHz Wi-Fi 名称与密码**，点击 **保存并连接**。
+4. 凭据会持久化保存到 NVS，设备随后自动重启并连接路由器。通过路由器后台或串口日志查看设备 IP 后，浏览器访问 **`http://<设备IP>/`** 即可完整使用 Web 控灯、在线 WAV 录音、双路温度曲线、实时调试日志和 A/B OTA 升级。
+5. 即使尚未完成配网，**本地口哨识别与双路调光也会在上电后立即离线运行**。
+
 ---
 
 #### 方式二：从源码编译烧录（ESP-IDF v5.5.x）
@@ -203,8 +210,8 @@ esptool.py --chip esp32s3 --port <COMx> --baud 460800 --before default_reset --a
 #### 环境要求
 - 安装 **ESP-IDF v5.5.x**（本项目锁定 5.5 系列，已在 v5.5.4 验证通过）。
 
-#### 1. 配置本地 Wi-Fi 凭据
-复制模板文件并填入你自己的 2.4 GHz Wi-Fi 名称与密码（`wifi_credentials.h` 已被 `.gitignore` 忽略，不会被意外提交）：
+#### 1. 配置本地 Wi-Fi 凭据（可选）
+开源版固件默认支持 **SoftAP 热点网页配网**（凭据存 NVS），不配置此文件也可直接编译使用。若开发调试阶段希望免配网直连固定路由器，可复制模板文件并填入 2.4 GHz Wi-Fi 信息（`wifi_credentials.h` 已被 `.gitignore` 忽略，不会被意外提交）：
 
 ```bash
 cd driver_fw/components/app_config/include

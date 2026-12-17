@@ -1,0 +1,23 @@
+{
+  "_comment": "算法侧可配置参数（Python/C 双端共用）。P2 起逐步填充。嵌入式侧参数见 driver_fw/components/app_config/include/app_config.h",
+  "sample_rate_hz": 16000,
+  "frame_len": 512,
+  "hop_len": 256,
+  "preemphasis_alpha": 0.97,
+  "bandpass_low_hz": 500,
+  "bandpass_high_hz": 5000,
+  "f0_search_low_hz": 600,
+  "f0_search_high_hz": 2400,
+  "time_norm_points": 32,
+  "vad_on_threshold": 0.5,
+  "vad_off_threshold": 0.3,
+  "confidence_threshold": 0.85,
+  "debounce_ms": 1000,
+  "sustain_stable_pct": 5,
+  "sustain_min_ms": 300,
+  "large_interval_semitones": 6,
+  "bandpass_q_factor": 0.7071,
+  "vad_noise_floor_db": -60.0,
+  "vad_dynamic_range_db": 40.0,
+  "feature_eps": 1e-9
+}

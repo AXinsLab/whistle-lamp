@@ -1,0 +1,48 @@
+# ===== ESP-IDF / Embedded =====
+build/
+sdkconfig
+sdkconfig.old
+managed_components/
+*.bin
+*.elf
+*.map
+
+# ===== Python / uv =====
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.python-version
+.ipynb_checkpoints/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# ===== Audio Recordings & Training Artifacts =====
+*.wav
+*.flac
+# Track included positive whistle reference clips only (keep raw & neg_* recordings ignored for privacy)
+!recorder/data/clips/on/*.wav
+!recorder/data/clips/off/*.wav
+!recorder/data/clips/bright/*.wav
+!recorder/data/clips/dim/*.wav
+!recorder/data/clips/warm/*.wav
+!recorder/data/clips/cool/*.wav
+recorder/data/clips/_dataset_report.csv
+recorder/data/model_fp32.npz
+
+# ===== Credentials & Secrets =====
+*.pem
+*.key
+secrets.*
+.env
+wifi_credentials.h
+
+# ===== OS / Editor =====
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~

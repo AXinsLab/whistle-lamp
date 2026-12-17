@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3f1ec">
+<title>Whistle Lamp</title>
+<style>
+:root{
+  color-scheme:light;--paper:#f3f1ec;--surface:#fbfaf7;--ink:#191918;--muted:#74736f;
+  --line:#dedbd3;--warm:#d9803f;--cool:#5684b8;--good:#398060;--danger:#b5483d;
+  --shadow:0 18px 55px rgba(39,35,27,.08)
+}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;min-height:100vh;color:var(--ink);background:
+  radial-gradient(circle at 85% -10%,rgba(217,128,63,.13),transparent 34rem),var(--paper);
+  font:14px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+button,input{font:inherit}
+button{color:inherit}
+.shell{width:min(100% - 32px,980px);margin:auto;padding:28px 0 48px}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.brand{display:flex;align-items:center;gap:11px}
+.mark{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#1e1e1c;color:#fff}
+.mark svg{width:18px}
+.brand strong{display:block;font:600 16px/1.1 Georgia,"Songti SC",serif;letter-spacing:.01em}
+.brand span,.eyebrow{color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.connection{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}
+.connection i{width:7px;height:7px;border-radius:50%;background:#aaa}
+.connection.live i{background:var(--good);box-shadow:0 0 0 4px rgba(57,128,96,.1)}
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;align-items:start}
+.card{background:rgba(251,250,247,.92);border:1px solid rgba(222,219,211,.9);border-radius:20px;
+  box-shadow:var(--shadow);overflow:hidden}
+.card-body{padding:22px}
+.hero{min-height:352px;display:flex;flex-direction:column}
+.hero-head{display:flex;align-items:start;justify-content:space-between}
+h1,h2,p{margin:0}
+h1{font:500 clamp(28px,5vw,42px)/1.08 Georgia,"Songti SC",serif;letter-spacing:-.025em;margin-top:6px}
+h2{font-size:14px;font-weight:620;letter-spacing:.01em}
+.sub{margin-top:7px;color:var(--muted);font-size:13px}
+.icon-btn{border:1px solid var(--line);background:transparent;width:44px;height:44px;border-radius:50%;
+  display:grid;place-items:center;cursor:pointer;transition:.18s ease}
+.icon-btn svg,.tool svg{width:19px;height:19px}
+.icon-btn:hover{border-color:#aaa;transform:translateY(-1px)}
+.icon-btn.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.controls{margin-top:auto;display:grid;gap:24px;padding-top:36px}
+.control-line{display:grid;grid-template-columns:72px 1fr 58px;align-items:center;gap:14px}
+.control-line label{color:var(--muted);font-size:12px}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:2px}
+.toggle-copy span{display:block;font-size:12px}.toggle-copy small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+.switch{position:relative;width:42px;height:24px;flex:0 0 auto}.switch input{position:absolute;opacity:0;pointer-events:none}
+.switch-track{position:absolute;inset:0;border-radius:999px;background:#c9c6bf;transition:.18s;cursor:pointer}
+.switch-track:after{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);transition:.18s}
+.switch input:checked+.switch-track{background:var(--good)}.switch input:checked+.switch-track:after{transform:translateX(18px)}
+.switch input:focus-visible+.switch-track{outline:2px solid var(--cool);outline-offset:2px}.switch input:disabled+.switch-track{opacity:.35;cursor:not-allowed}
+.reading{text-align:right;font-variant-numeric:tabular-nums;font-size:12px}
+input[type=range]{appearance:none;width:100%;height:4px;border-radius:9px;outline:none;margin:0;
+  background:linear-gradient(90deg,#c9c6bf,#252523)}
+#temperature{background:linear-gradient(90deg,#dfa167,#e7e2d7 50%,#7ca1c8)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:19px;height:19px;border-radius:50%;
+  border:1px solid #aaa69d;background:var(--surface);box-shadow:0 2px 8px rgba(0,0,0,.13)}
+input[type=range]::-moz-range-thumb{width:19px;height:19px;border-radius:50%;border:1px solid #aaa69d;background:var(--surface)}
+.record{min-height:352px}
+.section-head{display:flex;align-items:center;justify-content:space-between;padding:20px 22px 15px}
+.rec-state{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px}
+.wave-wrap{margin:0 14px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#f6f4ef}
+canvas{display:block;width:100%}
+#wave{height:156px}
+.wave-meta{height:28px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;
+  border-top:1px solid var(--line);color:var(--muted);font:10px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace}
+.pitch{height:3px;background:linear-gradient(90deg,var(--cool),#7eaa87,var(--warm));position:relative}
+.pitch i{position:absolute;top:-3px;width:2px;height:9px;background:var(--ink);opacity:0;transition:.08s}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:16px 14px 14px}
+.tool{min-height:50px;border:1px solid var(--line);border-radius:13px;background:transparent;display:grid;place-items:center;
+  cursor:pointer;transition:.15s}
+.tool:hover:not(:disabled){background:#efede7;border-color:#c7c3b9}
+.tool:disabled{opacity:.28;cursor:not-allowed}
+.tool.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.tool.danger{color:var(--danger)}
+.hint{min-height:21px;padding:0 18px 16px;color:var(--muted);font-size:11px}
+.wide{grid-column:1/-1}
+details.card{box-shadow:none}
+summary{list-style:none;cursor:pointer;padding:17px 20px;display:flex;align-items:center;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+.summary-title{display:flex;align-items:center;gap:10px}
+.summary-title svg{width:17px;height:17px;color:var(--muted)}
+.chevron{width:16px;transition:.2s}
+details[open] .chevron{transform:rotate(180deg)}
+.monitor{border-top:1px solid var(--line);padding:18px 20px 20px}
+.monitor-head{display:flex;gap:20px;align-items:center;margin-bottom:12px}
+.temp-read{font-variant-numeric:tabular-nums}
+.temp-read strong{font-size:20px;font-weight:500}
+.legend{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:11px}
+.legend i{width:7px;height:7px;border-radius:50%}
+.legend.cool i{background:var(--cool)}.legend.warm i{background:var(--warm)}
+#temperatureChart{height:190px;border-radius:12px;background:#f6f4ef;border:1px solid var(--line)}
+.debug-layout{display:grid;grid-template-columns:220px 1fr;gap:14px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{padding:12px;border:1px solid var(--line);border-radius:12px;background:#f6f4ef}
+.stat span{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.06em}
+.stat strong{display:block;margin-top:3px;font:500 13px ui-monospace,SFMono-Regular,Consolas,monospace}
+.logs{height:160px;overflow:auto;padding:11px 13px;border-radius:12px;background:#20201e;color:#cfcdc6;
+  font:11px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+.empty{color:#86847e}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:720px){
+  .shell{width:min(100% - 20px,580px);padding-top:18px}.grid{grid-template-columns:1fr}
+  .wide{grid-column:auto}.card-body{padding:19px}.hero,.record{min-height:330px}
+  .debug-layout{grid-template-columns:1fr}.logs{height:190px}.control-line{grid-template-columns:61px 1fr 52px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg class="sr-only" aria-hidden="true">
+  <symbol id="i-lamp" viewBox="0 0 24 24"><path d="M8 15h8M9 19h6M12 2a7 7 0 0 0-4 12c1 .8 1.5 1.5 1.5 3h5c0-1.5.5-2.2 1.5-3A7 7 0 0 0 12 2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2v9M6.3 5.7a8 8 0 1 0 11.4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3m2 0-1 13H8L7 7m4 4v5m3-5v5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 18V6m0 12h16M6.5 14l4-4 3 2 5-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m5 7 4 4-4 4m7 1h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 9 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+</svg>
+
+<main class="shell">
+  <header class="topbar">
+    <div class="brand"><span class="mark"><svg><use href="#i-lamp"/></svg></span><div><strong>Whistle Lamp</strong><span>device console</span></div></div>
+    <div class="connection" id="connection"><i></i><span>正在连接</span></div>
+  </header>
+
+  <div class="grid">
+    <section class="card hero card-body" aria-labelledby="lampTitle">
+      <div class="hero-head">
+        <div><span class="eyebrow">Lighting</span><h1 id="lampTitle">光，恰到好处。</h1><p class="sub" id="lampState">读取灯光状态…</p></div>
+        <button class="icon-btn" id="power" aria-label="切换电源" title="切换电源"><svg><use href="#i-power"/></svg></button>
+      </div>
+      <div class="controls">
+        <div class="control-line"><label for="brightness">亮度</label><input id="brightness" type="range" min="0" max="100" step="1" value="50"><output class="reading" id="brightnessValue">--%</output></div>
+        <div class="control-line"><label for="temperature">色温</label><input id="temperature" type="range" min="2700" max="5000" step="50" value="4000"><output class="reading" id="temperatureValue">----K</output></div>
+        <div class="toggle-row"><div class="toggle-copy"><span>口哨控制</span><small id="whistleStatus">默认开启</small></div><label class="switch" title="启用或关闭口哨控制"><input id="whistleToggle" type="checkbox" checked aria-label="启用口哨控制"><span class="switch-track"></span></label></div>
+      </div>
+    </section>
+
+    <section class="card record" aria-labelledby="recordTitle">
+      <div class="section-head"><div><span class="eyebrow">Recorder</span><h2 id="recordTitle">训练录音</h2></div><span class="rec-state" id="recordState">就绪</span></div>
+      <div class="wave-wrap">
+        <div class="pitch"><i id="pitchMarker"></i></div>
+        <canvas id="wave" aria-label="最近两秒录音波形"></canvas>
+        <div class="wave-meta"><span id="pitchValue">等待音频</span><span>PCM16 · 16 kHz</span><span id="duration">00:00.0</span></div>
+      </div>
+      <div class="tools">
+        <button class="tool primary" id="recordStart" aria-label="开始录音" title="开始录音"><svg><use href="#i-play"/></svg></button>
+        <button class="tool" id="recordPause" aria-label="暂停或继续" title="暂停 / 继续" disabled><svg><use href="#i-pause"/></svg></button>
+        <button class="tool" id="recordDownload" aria-label="停止并下载" title="停止并下载" disabled><svg><use href="#i-download"/></svg></button>
+        <button class="tool danger" id="recordDiscard" aria-label="停止并丢弃" title="停止并丢弃" disabled><svg><use href="#i-trash"/></svg></button>
+      </div>
+      <p class="hint" id="recordHint">录音保存在浏览器内存中，停止后才会生成 WAV。</p>
+    </section>
+
+    <details class="card wide" id="monitorPanel">
+      <summary><span class="summary-title"><svg><use href="#i-chart"/></svg><span><span class="eyebrow">Monitor</span><h2>功率级温度</h2></span></span><svg class="chevron"><use href="#i-chevron"/></svg></summary>
+      <div class="monitor">
+        <div class="monitor-head">
+          <span class="temp-read"><span class="legend cool"><i></i>5000K MOS</span><br><strong id="coolTemp">--.-°</strong></span>
+          <span class="temp-read"><span class="legend warm"><i></i>2700K MOS</span><br><strong id="warmTemp">--.-°</strong></span>
+          <span class="sub">最近 60 秒 · 仅监测</span>
+        </div>
+        <canvas id="temperatureChart" aria-label="两路 MOS 最近六十秒温度曲线"></canvas>
+      </div>
+    </details>
+
+    <details class="card wide" id="debugPanel">
+      <summary><span class="summary-title"><svg><use href="#i-terminal"/></svg><span><span class="eyebrow">Diagnostics</span><h2>设备调试</h2></span></span><svg class="chevron"><use href="#i-chevron"/></svg></summary>
+      <div class="monitor debug-layout">
+        <div class="stats">
+          <div class="stat"><span>运行时间</span><strong id="uptime">--</strong></div>
+          <div class="stat"><span>复位原因</span><strong id="resetReason">--</strong></div>
+          <div class="stat"><span>可用堆</span><strong id="freeHeap">--</strong></div>
+          <div class="stat"><span>最低堆</span><strong id="minHeap">--</strong></div>
+          <div class="stat"><span>识别链路</span><strong id="whistleHealth">--</strong></div>
+          <div class="stat"><span>状态 / DSP 帧</span><strong id="whistleState">--</strong></div>
+          <div class="stat"><span>VAD / Pure</span><strong id="whistleGate">--</strong></div>
+          <div class="stat"><span>F0 / Confidence</span><strong id="whistlePitch">--</strong></div>
+          <div class="stat"><span>Energy / Flatness</span><strong id="whistleSpectrum">--</strong></div>
+          <div class="stat"><span>最近 VAD 段</span><strong id="whistleVadSegment">--</strong></div>
+          <div class="stat"><span>最近模型结果</span><strong id="whistleInference">--</strong></div>
+          <div class="stat"><span>推理 / 灯命令</span><strong id="whistleCommands">--</strong></div>
+          <div class="stat"><span>拒绝 / 低置信</span><strong id="whistleRejected">--</strong></div>
+        </div>
+        <div class="logs" id="logs"><span class="empty">展开后加载近期易失日志…</span></div>
+      </div>
+    </details>
+  </div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const SAMPLE_RATE=16000,MAX_WAVE=SAMPLE_RATE*2,MAX_TEMP=60,PCM_BLOCK_BYTES=256*1024,HEARTBEAT_MS=2000;
+class PcmStore{
+  constructor(){this.reset()}
+  reset(){this.blocks=[];this.current=null;this.used=0;this.bytes=0}
+  append(input){let offset=0;while(offset<input.byteLength){if(!this.current)this.current=new Uint8Array(PCM_BLOCK_BYTES);
+    const count=Math.min(input.byteLength-offset,PCM_BLOCK_BYTES-this.used);this.current.set(input.subarray(offset,offset+count),this.used);this.used+=count;this.bytes+=count;offset+=count;
+    if(this.used===PCM_BLOCK_BYTES){this.blocks.push(this.current);this.current=null;this.used=0}}}
+  parts(){return this.used?this.blocks.concat([this.current.subarray(0,this.used)]):this.blocks.slice()}
+}
+const state={lamp:null,dragBrightness:false,dragTemperature:false,temp:[],logs:[],lastSeq:0,record:'idle',ws:null,pcm:new PcmStore(),bytes:0,recorderBusy:false,heartbeat:null};
+const waveBuffer=new Int16Array(MAX_WAVE);let waveWrite=0,waveFilled=0;
+
+async function api(path,options){
+  try{const response=await fetch(path,options);if(!response.ok)throw new Error(response.status);return await response.json()}
+  catch(error){return null}
+}
+function post(path,body){return api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}
+function setConnection(ok){
+  $('connection').classList.toggle('live',ok);$('connection').querySelector('span').textContent=ok?'设备在线':'连接中断';
+}
+async function refreshLamp(){
+  const value=await api('/api/state');setConnection(!!value);if(!value)return;
+  state.lamp=value;$('power').classList.toggle('active',value.on);
+  $('lampState').textContent=value.on?('已开启 · '+value.brightness+'% · '+value.color_temp_k+'K'):'当前已关闭';
+  if(!state.dragBrightness)$('brightness').value=value.brightness;
+  if(!state.dragTemperature)$('temperature').value=value.color_temp_k;
+  $('brightnessValue').textContent=value.brightness+'%';$('temperatureValue').textContent=value.color_temp_k+'K';
+  const available=!!value.whistle_available;state.recorderBusy=!!value.recording_active&&state.record==='idle';
+  $('whistleToggle').disabled=!available;$('whistleToggle').checked=available&&!!value.whistle_enabled;
+  $('whistleStatus').textContent=available?(value.whistle_enabled?'已开启':'已关闭'):'录音占用中';
+  if(state.record==='idle')setRecordControls('idle');
+}
+async function command(cmd,param){
+  const body=param===undefined?{cmd}:{cmd,param};await post('/api/cmd',body);await refreshLamp();
+}
+$('power').onclick=()=>command(state.lamp&&state.lamp.on?'off':'on');
+let brightnessTimer,temperatureTimer;
+$('brightness').oninput=event=>{
+  state.dragBrightness=true;$('brightnessValue').textContent=event.target.value+'%';clearTimeout(brightnessTimer);
+  brightnessTimer=setTimeout(async()=>{await command('brightness_set',+event.target.value);state.dragBrightness=false},160);
+};
+$('temperature').oninput=event=>{
+  state.dragTemperature=true;$('temperatureValue').textContent=event.target.value+'K';clearTimeout(temperatureTimer);
+  temperatureTimer=setTimeout(async()=>{await command('temp_set',+event.target.value);state.dragTemperature=false},160);
+};
+$('whistleToggle').onchange=async event=>{
+  event.target.disabled=true;await post('/api/whistle',{enabled:event.target.checked});await refreshLamp();
+};
+
+function resizeCanvas(canvas,height){
+  const scale=window.devicePixelRatio||1,width=canvas.clientWidth||600;
+  const pixelWidth=Math.round(width*scale),pixelHeight=Math.round(height*scale);
+  if(canvas.width!==pixelWidth||canvas.height!==pixelHeight){canvas.width=pixelWidth;canvas.height=pixelHeight}
+  const context=canvas.getContext('2d');context.setTransform(scale,0,0,scale,0,0);return {context,width,height};
+}
+function drawWave(){
+  const {context:ctx,width:W,height:H}=resizeCanvas($('wave'),156);
+  ctx.clearRect(0,0,W,H);ctx.strokeStyle='#dedbd3';ctx.lineWidth=1;
+  for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(0,i*H/4);ctx.lineTo(W,i*H/4);ctx.stroke()}
+  if(!waveFilled){ctx.fillStyle='#96938c';ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillText('等待录音',W/2,H/2);return}
+  const scale=32768,samplesPerPixel=waveFilled/W,start=(waveWrite-waveFilled+MAX_WAVE)%MAX_WAVE;
+  ctx.fillStyle='#2a2926';
+  for(let x=0;x<W;x++){let lo=32767,hi=-32768,a=Math.floor(x*samplesPerPixel),b=Math.max(a+1,Math.floor((x+1)*samplesPerPixel));
+    for(let i=a;i<b&&i<waveFilled;i++){const v=waveBuffer[(start+i)%MAX_WAVE];lo=Math.min(lo,v);hi=Math.max(hi,v)}
+    const top=(1-hi/scale)*H/2,bottom=(1-lo/scale)*H/2;ctx.fillRect(x,top,1,Math.max(1,bottom-top))}
+}
+function analyzeAudio(samples){
+  let sum=0,peak=0;for(const value of samples){sum+=value*value;peak=Math.max(peak,Math.abs(value))}
+  const rms=Math.sqrt(sum/Math.max(1,samples.length));
+  if(peak>=32000)$('recordHint').textContent='信号已削顶，请降低音量或远离麦克风。';
+  else if(rms<300)$('recordHint').textContent='信号较弱，请靠近麦克风或提高哨音音量。';
+  else $('recordHint').textContent='信号正常，录音仅保存在当前浏览器内存。';
+  if(rms<400){$('pitchMarker').style.opacity=0;$('pitchValue').textContent='未检测到稳定音高';return}
+  let bestLag=0,best=0;for(let lag=6;lag<=27;lag++){let score=0;for(let i=0;i<samples.length-lag;i++)score+=samples[i]*samples[i+lag];if(score>best){best=score;bestLag=lag}}
+  const pitch=bestLag?SAMPLE_RATE/bestLag:0;if(pitch<600||pitch>2400)return;
+  $('pitchValue').textContent=Math.round(pitch)+' Hz';$('pitchMarker').style.left=((pitch-600)/1800*100)+'%';$('pitchMarker').style.opacity=1;
+}
+function updateDuration(){
+  const seconds=state.bytes/(SAMPLE_RATE*2),minutes=Math.floor(seconds/60),rest=(seconds%60).toFixed(1).padStart(4,'0');
+  $('duration').textContent=String(minutes).padStart(2,'0')+':'+rest;
+}
+function setRecordControls(mode){
+  state.record=mode;const idle=mode==='idle',paused=mode==='paused';
+  $('recordStart').disabled=!idle||state.recorderBusy;$('recordPause').disabled=idle;$('recordDownload').disabled=idle;$('recordDiscard').disabled=idle;
+  $('recordPause').innerHTML='<svg><use href="'+(paused?'#i-play':'#i-pause')+'"/></svg>';
+  $('recordState').textContent=idle?(state.recorderBusy?'接口占用':'就绪'):paused?'已暂停':'录音中';
+}
+function websocketUrl(){return(location.protocol==='https:'?'wss://':'ws://')+location.host+'/audio'}
+async function ensureRecorder(){
+  const entered=await post('/api/record',{enter:true});if(!entered||!entered.ok)throw new Error('录音模式不可用');
+  if(state.ws&&state.ws.readyState===WebSocket.OPEN)return state.ws;
+  return await new Promise((resolve,reject)=>{
+    const ws=new WebSocket(websocketUrl());ws.binaryType='arraybuffer';state.ws=ws;
+    const timeout=setTimeout(()=>reject(new Error('WebSocket 连接超时')),5000);
+    ws.onopen=()=>{clearTimeout(timeout);clearInterval(state.heartbeat);state.heartbeat=setInterval(()=>{if(ws.readyState===WebSocket.OPEN)ws.send('{"cmd":"heartbeat"}')},HEARTBEAT_MS);resolve(ws)};
+    ws.onerror=()=>{clearTimeout(timeout);reject(new Error('WebSocket 连接失败'))};
+    ws.onclose=()=>{clearInterval(state.heartbeat);state.heartbeat=null;if(state.record!=='idle'){setRecordControls('idle');$('recordHint').textContent='录音连接已断开，设备将自动恢复口哨控制。';post('/api/record',{enter:false})}};
+    ws.onmessage=event=>{
+      if(state.record!=='recording')return;const bytes=new Uint8Array(event.data),samples=new Int16Array(event.data);
+      state.pcm.append(bytes);state.bytes=state.pcm.bytes;
+      for(const sample of samples){waveBuffer[waveWrite]=sample;waveWrite=(waveWrite+1)%MAX_WAVE}
+      waveFilled=Math.min(MAX_WAVE,waveFilled+samples.length);analyzeAudio(samples);drawWave();updateDuration();
+    };
+  });
+}
+$('recordStart').onclick=async()=>{
+  $('recordHint').textContent='正在准备音频流…';
+  try{const ws=await ensureRecorder();state.pcm.reset();state.bytes=0;waveWrite=0;waveFilled=0;updateDuration();drawWave();ws.send('{"cmd":"start"}');setRecordControls('recording')}
+  catch(error){setRecordControls('idle');$('recordHint').textContent=error.message;post('/api/record',{enter:false})}
+};
+$('recordPause').onclick=()=>{
+  if(!state.ws)return;const pause=state.record==='recording';state.ws.send(JSON.stringify({cmd:pause?'pause':'start'}));setRecordControls(pause?'paused':'recording');
+};
+function wavHeader(dataBytes){
+  const buffer=new ArrayBuffer(44),view=new DataView(buffer);
+  const text=(offset,value)=>{for(let i=0;i<value.length;i++)view.setUint8(offset+i,value.charCodeAt(i))};
+  text(0,'RIFF');view.setUint32(4,36+dataBytes,true);text(8,'WAVE');text(12,'fmt ');view.setUint32(16,16,true);
+  view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,SAMPLE_RATE,true);view.setUint32(28,SAMPLE_RATE*2,true);
+  view.setUint16(32,2,true);view.setUint16(34,16,true);text(36,'data');view.setUint32(40,dataBytes,true);
+  return buffer;
+}
+async function finishRecording(download){
+  if(state.ws&&state.ws.readyState===WebSocket.OPEN)state.ws.send('{"cmd":"stop"}');
+  await post('/api/record',{enter:false});setRecordControls('idle');
+  if(download&&state.bytes){
+    const blob=new Blob([wavHeader(state.bytes),...state.pcm.parts()],{type:'audio/wav'}),link=document.createElement('a');
+    link.href=URL.createObjectURL(blob);link.download='whistle_'+new Date().toISOString().replace(/[:.]/g,'-')+'.wav';link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),0);$('recordHint').textContent='WAV 已生成并下载。';
+  }else $('recordHint').textContent=download?'没有收到可下载的音频。':'本次录音已丢弃，未写入设备或浏览器存储。';
+  state.pcm.reset();state.bytes=0;waveWrite=0;waveFilled=0;updateDuration();drawWave();
+}
+$('recordDownload').onclick=()=>finishRecording(true);$('recordDiscard').onclick=()=>finishRecording(false);
+function releaseRecorder(){clearInterval(state.heartbeat);if(state.ws&&state.ws.readyState===WebSocket.OPEN){state.ws.send('{"cmd":"stop"}');state.ws.close()}fetch('/api/record',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"enter":false}',keepalive:true}).catch(()=>{})}
+window.addEventListener('pagehide',releaseRecorder,{once:true});
+
+function channelLabel(channel){return channel&&channel.valid?channel.c.toFixed(1)+'°':'--.-°'}
+async function refreshTemperature(){
+  const value=await api('/api/temperature');if(!value)return;
+  $('coolTemp').textContent=channelLabel(value.cool);$('warmTemp').textContent=channelLabel(value.warm);
+  state.temp.push({cool:value.cool&&value.cool.valid?value.cool.c:null,warm:value.warm&&value.warm.valid?value.warm.c:null});
+  if(state.temp.length>MAX_TEMP)state.temp.shift();if($('monitorPanel').open)drawTemperature();
+}
+function drawTemperature(){
+  const {context:ctx,width:W,height:H}=resizeCanvas($('temperatureChart'),190),pad={l:38,r:14,t:14,b:24};
+  ctx.clearRect(0,0,W,H);const values=state.temp.flatMap(v=>[v.cool,v.warm]).filter(Number.isFinite);
+  if(!values.length){ctx.fillStyle='#96938c';ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillText('等待有效温度数据',W/2,H/2);return}
+  let min=Math.floor(Math.min(...values)/5)*5-5,max=Math.ceil(Math.max(...values)/5)*5+5;if(max-min<10)max=min+10;
+  ctx.font='10px ui-monospace';ctx.textAlign='right';ctx.fillStyle='#8a8882';ctx.strokeStyle='#dedbd3';
+  for(let i=0;i<=4;i++){const y=pad.t+(H-pad.t-pad.b)*i/4,label=max-(max-min)*i/4;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();ctx.fillText(label.toFixed(0)+'°',pad.l-6,y+3)}
+  const plot=(key,color)=>{ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();let started=false;
+    state.temp.forEach((value,index)=>{if(!Number.isFinite(value[key])){started=false;return}const x=pad.l+(W-pad.l-pad.r)*(index/Math.max(1,MAX_TEMP-1)),y=pad.t+(H-pad.t-pad.b)*(max-value[key])/(max-min);
+      if(started)ctx.lineTo(x,y);else{ctx.moveTo(x,y);started=true}});ctx.stroke()};
+  plot('cool','#5684b8');plot('warm','#d9803f');ctx.fillStyle='#8a8882';ctx.textAlign='left';ctx.fillText('−60s',pad.l,H-7);ctx.textAlign='right';ctx.fillText('现在',W-pad.r,H-7);
+}
+$('monitorPanel').addEventListener('toggle',()=>{if($('monitorPanel').open)drawTemperature()});
+
+function formatDuration(milliseconds){const seconds=Math.floor(milliseconds/1000),hours=Math.floor(seconds/3600),minutes=Math.floor(seconds%3600/60);return hours+'h '+minutes+'m'}
+function finite(value,fallback=0){return Number.isFinite(value)?value:fallback}
+async function refreshDebug(){
+  if(!$('debugPanel').open)return;const value=await api('/api/debug?since='+state.lastSeq);if(!value)return;
+  $('uptime').textContent=formatDuration(value.uptime_ms);$('freeHeap').textContent=Math.round(value.free_heap/1024)+' KB';
+  $('minHeap').textContent=Math.round(value.min_free_heap/1024)+' KB';$('resetReason').textContent=value.reset_reason_name||String(value.reset_reason);
+  const whistle=value.whistle;if(whistle){
+    const frameAge=value.uptime_ms-finite(whistle.last_frame_ms),alive=whistle.last_frame_ms>0&&frameAge<1000;
+    $('whistleHealth').textContent=alive?'运行中':('无新帧 '+Math.max(0,frameAge/1000).toFixed(1)+'s');
+    $('whistleState').textContent=(whistle.state||'?')+' / '+finite(whistle.frame_count);
+    $('whistleGate').textContent=(whistle.vad_active?'ON':'off')+' '+finite(whistle.vad_frame_count)+' / '+(whistle.pure_active?'ON':'off')+' '+finite(whistle.pure_frame_count);
+    $('whistlePitch').textContent=finite(whistle.f0_hz).toFixed(0)+' Hz / '+finite(whistle.f0_conf).toFixed(1);
+    $('whistleSpectrum').textContent=finite(whistle.energy).toExponential(1)+' / '+finite(whistle.flatness).toFixed(3);
+    $('whistleVadSegment').textContent='#'+finite(whistle.vad_segment_count)+' '+finite(whistle.last_vad_frame_count)+'帧 pure '+finite(whistle.last_vad_pure_frame_count)+' · conf '+finite(whistle.last_vad_max_f0_conf).toFixed(1)+' flat '+finite(whistle.last_vad_min_flatness,1).toFixed(3);
+    $('whistleInference').textContent=whistle.last_class_id>=0?(whistle.last_class+' '+finite(whistle.last_confidence).toFixed(2)):'尚无';
+    $('whistleCommands').textContent=finite(whistle.inference_count)+' / '+finite(whistle.command_count)+(whistle.post_failure_count?' (失败 '+whistle.post_failure_count+')':'');
+    $('whistleRejected').textContent=finite(whistle.reject_count)+' / '+finite(whistle.low_confidence_count);
+  }
+  if(value.logs&&value.logs.length){state.logs.push(...value.logs);if(state.logs.length>80)state.logs.splice(0,state.logs.length-80);state.lastSeq=value.latest_seq;
+    $('logs').textContent=state.logs.map(item=>item.text).join('\n');$('logs').scrollTop=$('logs').scrollHeight}
+}
+$('debugPanel').addEventListener('toggle',refreshDebug);
+new ResizeObserver(()=>{drawWave();if($('monitorPanel').open)drawTemperature()}).observe(document.querySelector('.shell'));
+
+setRecordControls('idle');drawWave();drawTemperature();refreshLamp();refreshTemperature();
+setInterval(refreshLamp,3000);setInterval(refreshTemperature,1000);setInterval(refreshDebug,2000);
+</script>
+</body>
+</html>

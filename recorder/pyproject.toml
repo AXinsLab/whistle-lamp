@@ -1,0 +1,20 @@
+[project]
+name = "whistle-lamp-recorder"
+version = "0.2.0"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "scipy",
+    "matplotlib",
+    "soundfile",
+    "pandas",
+    "pyside6>=6.11.1",
+    "pyqtgraph>=0.14.0",
+]
+
+[dependency-groups]
+dev = ["pytest", "jupyterlab", "ipykernel"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

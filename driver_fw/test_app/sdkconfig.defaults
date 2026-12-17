@@ -1,0 +1,13 @@
+# Unity 测试工程配置（独立于 driver_fw 主工程）
+CONFIG_IDF_TARGET="esp32s3"
+
+# recorder_ws.c 编译需要 WebSocket 支持（与主工程一致，P1 踩坑）
+CONFIG_HTTPD_WS_SUPPORT=y
+
+# FreeRTOS tick 1ms
+CONFIG_FREERTOS_HZ=1000
+
+# esp-dsp 用 ANSI C FFT: QEMU 不能正确仿真 S3 优化版(向量汇编)的 FFT,
+# 会使幅度谱失真(能量/biquad 正常但谱特征全错)。仅测试工程(QEMU 验证)用 ANSI;
+# 生产 driver_fw 保持 DSP_OPTIMIZED(真机汇编更快且正确)。
+CONFIG_DSP_ANSI=y

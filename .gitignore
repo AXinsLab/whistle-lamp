@@ -4,6 +4,7 @@ sdkconfig
 sdkconfig.old
 managed_components/
 *.bin
+!driver_fw/firmware/*.bin
 *.elf
 *.map
 

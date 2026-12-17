@@ -8,12 +8,14 @@
 
 <!-- PROJECT SHIELDS -->
 
+[![MCU][mcu-shield]][mcu-url]
+[![ESP-IDF][idf-shield]][idf-url]
+[![License][license-shield]][license-url]
+[![BiliBili][bilibili-shield]][bilibili-url]
 [![Contributors][contributors-shield]][contributors-url]
 [![Forks][forks-shield]][forks-url]
 [![Stargazers][stars-shield]][stars-url]
 [![Issues][issues-shield]][issues-url]
-[![License][license-shield]][license-url]
-[![BiliBili][bilibili-shield]][bilibili-url]
 
 <!-- PROJECT HEADER -->
 <br />
@@ -43,7 +45,9 @@
 - [口哨交互操作](#口哨交互操作)
 - [硬件架构与关键器件](#硬件架构与关键器件)
 - [文件目录说明](#文件目录说明)
-- [固件编译与烧录教程](#固件编译与烧录教程)
+- [固件下载、编译与烧录教程](#固件下载编译与烧录教程)
+  1. [方式一：直接烧录预编译完整固件（免编译）](#方式一直接烧录预编译完整固件免编译)
+  2. [方式二：从源码编译烧录（ESP-IDF v5.5.x）](#方式二从源码编译烧录esp-idf-v55x)
 - [口哨数据集采集、切片、训练与一键导出全流程](#口哨数据集采集切片训练与一键导出全流程)
   1. [一键配置 Python 虚拟环境（uv）](#1-一键配置-python-虚拟环境uv)
   2. [通过台灯内嵌 Web 页面录制原声](#2-通过台灯内嵌-web-页面录制原声)
@@ -123,6 +127,8 @@ whistle-lamp
 ├── config/                                # Python/C 双端共用 DSP 算法参数
 │   └── dsp_params.json
 ├── driver_fw/                             # ESP32-S3 驱动板固件（ESP-IDF v5.5.x）
+│   ├── firmware/                          # 预编译合并固件（直接烧录至 0x0）
+│   │   └── whistle_lamp_driver_full.bin   # 包含 bootloader + 分区表 + ota_data + 主程序
 │   ├── CMakeLists.txt
 │   ├── partitions.csv                     # 4 MB Flash 双 OTA 分区表（ota_0 / ota_1）
 │   ├── sdkconfig.defaults
@@ -166,7 +172,33 @@ whistle-lamp
 
 ---
 
-### 固件编译与烧录教程
+### 固件下载、编译与烧录教程
+
+#### 方式一：直接烧录预编译完整固件（免编译）
+
+如果不想搭建 ESP-IDF 编译环境，可以直接下载仓库中已打包好的合并固件：
+- **[driver_fw/firmware/whistle_lamp_driver_full.bin](driver_fw/firmware/whistle_lamp_driver_full.bin)**（`1.22 MB`，基于 ESP-IDF v5.5.4 干净编译）
+
+该合并固件已完整包含 **bootloader（`0x0`）、4 MB 双 OTA 分区表（`0x8000`）、`ota_data_initial`（`0xf000`）、主程序（`0x20000`）以及内置基线 INT8 口哨模型**，只需写入单个文件，无需单独烧录分区表。
+
+> **说明**：出于隐私保护，预编译固件不含真实 Wi-Fi 凭据（为默认占位符）。**烧录后本地口哨识别与双路调光功能可离线直接使用**；如需连接家庭 Wi-Fi 使用内嵌 Web 控制台、在线 WAV 录音、OTA 升级，或替换为自己重新训练的口哨模型，请按下方**方式二**从源码编译。
+
+1. 将 ESP32-S3 驱动板连接至电脑并进入下载模式（通常按住 `BOOT` 键后短按 `EN/RST` 复位键再松开 `BOOT`；部分板卡通过原生 USB-Serial-JTAG 可自动进入）。
+2. 使用 [Espressif 官方 `esptool`](https://docs.espressif.com/projects/esptool/en/latest/esp32s3/installation.html) 烧录至地址 **`0x0`**（将 `<COMx>` 替换为实际串口号，例如 Windows 下的 `COM3` 或 Linux 下的 `/dev/ttyACM0`）：
+
+```bash
+esptool.py --chip esp32s3 --port <COMx> --baud 460800 --before default_reset --after hard_reset write_flash --flash_mode dio --flash_freq 80m --flash_size 4MB 0x0 driver_fw/firmware/whistle_lamp_driver_full.bin
+```
+
+3. 若使用乐鑫官方图形化烧录工具 **Flash Download Tool**：
+   - 芯片选择：**`ESP32-S3`**
+   - 添加 `whistle_lamp_driver_full.bin`，烧录地址填写 **`0x0`** 并勾选左侧复选框
+   - Flash 参数设置为：**`DIO` / `80 MHz` / `4 MB`**（32 Mbit）
+4. 烧录完成后点击复位或重新上电即可运行。
+
+---
+
+#### 方式二：从源码编译烧录（ESP-IDF v5.5.x）
 
 #### 环境要求
 - 安装 **ESP-IDF v5.5.x**（本项目锁定 5.5 系列，已在 v5.5.4 验证通过）。
@@ -335,7 +367,11 @@ Bilibili: @AXin实验室 · 小红书: @AXin实验室 · 闲鱼: @AXin实验室
 [stars-url]: https://github.com/AXinsLab/whistle-lamp/stargazers
 [issues-shield]: https://img.shields.io/github/issues/AXinsLab/whistle-lamp.svg?style=flat-square
 [issues-url]: https://github.com/AXinsLab/whistle-lamp/issues
-[license-shield]: https://img.shields.io/github/license/AXinsLab/whistle-lamp.svg?style=flat-square
+[mcu-shield]: https://img.shields.io/badge/MCU-ESP32--S3-E7352C.svg?style=flat-square&logo=espressif&logoColor=white
+[mcu-url]: https://www.espressif.com/en/products/socs/esp32-s3
+[idf-shield]: https://img.shields.io/badge/ESP--IDF-v5.5.x-007EC6.svg?style=flat-square
+[idf-url]: https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32s3/
+[license-shield]: https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square
 [license-url]: https://github.com/AXinsLab/whistle-lamp/blob/main/LICENSE
 [bilibili-shield]: https://img.shields.io/badge/关注我-FB7299?logo=bilibili&logoColor=white
 [bilibili-url]: https://space.bilibili.com/22865810

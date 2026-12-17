@@ -9,3 +9,4 @@
 *.xlsx binary
 *.stp binary
 *.step binary
+*.bin binary

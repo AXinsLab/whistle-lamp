@@ -8,12 +8,14 @@ Copyright Notice: This project allows users to view, use, and modify the source 
 
 <!-- PROJECT SHIELDS -->
 
+[![MCU][mcu-shield]][mcu-url]
+[![ESP-IDF][idf-shield]][idf-url]
+[![License][license-shield]][license-url]
+[![BiliBili][bilibili-shield]][bilibili-url]
 [![Contributors][contributors-shield]][contributors-url]
 [![Forks][forks-shield]][forks-url]
 [![Stargazers][stars-shield]][stars-url]
 [![Issues][issues-shield]][issues-url]
-[![License][license-shield]][license-url]
-[![BiliBili][bilibili-shield]][bilibili-url]
 
 <!-- PROJECT HEADER -->
 <br />
@@ -43,7 +45,9 @@ Copyright Notice: This project allows users to view, use, and modify the source 
 - [Whistle Interaction Guide](#whistle-interaction-guide)
 - [Hardware Architecture](#hardware-architecture)
 - [File Directory Description](#file-directory-description)
-- [Firmware Build & Flashing](#firmware-build--flashing)
+- [Firmware Download, Build & Flashing](#firmware-download-build--flashing)
+  1. [Option A: Flash Prebuilt Merged Firmware (No Compilation)](#option-a-flash-prebuilt-merged-firmware-no-compilation)
+  2. [Option B: Build & Flash from Source (ESP-IDF v5.5.x)](#option-b-build--flash-from-source-esp-idf-v55x)
 - [Custom Whistle Training & Export Pipeline](#custom-whistle-training--export-pipeline)
   1. [One-Command Environment Setup (`uv`)](#1-one-command-environment-setup-uv)
   2. [Record Audio via Built-in Web UI](#2-record-audio-via-built-in-web-ui)
@@ -123,6 +127,8 @@ whistle-lamp
 ├── config/                                # Shared DSP algorithm parameters (Python & C)
 │   └── dsp_params.json
 ├── driver_fw/                             # ESP32-S3 firmware (ESP-IDF v5.5.x)
+│   ├── firmware/                          # Prebuilt merged firmware ready to flash at 0x0
+│   │   └── whistle_lamp_driver_full.bin   # Bootloader + partition table + ota_data + app
 │   ├── CMakeLists.txt
 │   ├── partitions.csv                     # 4 MB Flash with dual A/B OTA (ota_0 / ota_1)
 │   ├── sdkconfig.defaults
@@ -166,7 +172,33 @@ whistle-lamp
 
 ---
 
-### Firmware Build & Flashing
+### Firmware Download, Build & Flashing
+
+#### Option A: Flash Prebuilt Merged Firmware (No Compilation)
+
+If you just want to flash the driver board quickly without setting up ESP-IDF, download the prebuilt merged firmware image:
+- **[driver_fw/firmware/whistle_lamp_driver_full.bin](driver_fw/firmware/whistle_lamp_driver_full.bin)** (`1.22 MB`, built cleanly with ESP-IDF v5.5.4)
+
+This merged `.bin` already includes the **bootloader (`0x0`), 4 MB A/B OTA partition table (`0x8000`), `ota_data_initial` (`0xf000`), application (`0x20000`), and baseline INT8 whistle model**. Do **not** flash a separate partition table.
+
+> **Note**: For privacy, this prebuilt binary uses placeholder Wi-Fi credentials (`YOUR_WIFI_SSID`). **Local whistle recognition and dual-channel dimming work offline immediately after flashing.** If you want to connect the lamp to your Wi-Fi (for the embedded Web UI, browser WAV recorder, live telemetry, or OTA) or deploy your own retrained model, follow **Option B** below.
+
+1. Connect the ESP32-S3 driver board to your PC and enter download mode (hold `BOOT`, press `EN/RST`, then release `BOOT`; on native USB-Serial-JTAG this may enter automatically).
+2. Flash to offset **`0x0`** with [Espressif `esptool`](https://docs.espressif.com/projects/esptool/en/latest/esp32s3/installation.html) (replace `<PORT>` with your actual serial port, e.g., `COM3` or `/dev/ttyACM0`):
+
+```bash
+esptool.py --chip esp32s3 --port <PORT> --baud 460800 --before default_reset --after hard_reset write_flash --flash_mode dio --flash_freq 80m --flash_size 4MB 0x0 driver_fw/firmware/whistle_lamp_driver_full.bin
+```
+
+3. Or flash with the **Espressif Flash Download Tool (Windows GUI)**:
+   - Select ChipType: **`ESP32-S3`**
+   - Add `whistle_lamp_driver_full.bin` at address **`0x0`** and check the box
+   - Flash settings: **`DIO` / `80 MHz` / `4 MB`** (32 Mbit)
+4. Reset / power-cycle the board after flashing completes.
+
+---
+
+#### Option B: Build & Flash from Source (ESP-IDF v5.5.x)
 
 #### Prerequisites
 - Install **ESP-IDF v5.5.x** (locked major/minor version; tested on v5.5.4).
@@ -335,7 +367,11 @@ This project is open-sourced under the **MIT License** (see [LICENSE](LICENSE) f
 [stars-url]: https://github.com/AXinsLab/whistle-lamp/stargazers
 [issues-shield]: https://img.shields.io/github/issues/AXinsLab/whistle-lamp.svg?style=flat-square
 [issues-url]: https://github.com/AXinsLab/whistle-lamp/issues
-[license-shield]: https://img.shields.io/github/license/AXinsLab/whistle-lamp.svg?style=flat-square
+[mcu-shield]: https://img.shields.io/badge/MCU-ESP32--S3-E7352C.svg?style=flat-square&logo=espressif&logoColor=white
+[mcu-url]: https://www.espressif.com/en/products/socs/esp32-s3
+[idf-shield]: https://img.shields.io/badge/ESP--IDF-v5.5.x-007EC6.svg?style=flat-square
+[idf-url]: https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32s3/
+[license-shield]: https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square
 [license-url]: https://github.com/AXinsLab/whistle-lamp/blob/main/LICENSE
 [bilibili-shield]: https://img.shields.io/badge/关注我-FB7299?logo=bilibili&logoColor=white
 [bilibili-url]: https://space.bilibili.com/22865810
